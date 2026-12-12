@@ -75,12 +75,6 @@
       <ion-text color="danger" *ngIf="hasError('stock', 'pattern')">
         <p class="error-message">Stok harus berupa angka bulat.</p>
       </ion-text>
-      <ion-item>
-        <ion-label>
-          <p>Diskon</p>
-          <h2>{{ formatRupiah(diskonRupiah) }}</h2>
-        </ion-label>
-      </ion-item>
 
       <ion-item>
         <ion-input label="URL Gambar (opsional)" labelPlacement="stacked" formControlName="image"

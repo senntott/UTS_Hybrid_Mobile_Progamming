@@ -5,6 +5,5 @@ export interface Product {
   buyPrice: number;
   sellPrice: number;
   stock: number;
-  diskon: number;
   image?: string;
 }

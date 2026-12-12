@@ -49,8 +49,6 @@ export class ProductFormPage implements OnInit {
         0,
         [Validators.required, Validators.min(0), Validators.pattern(/^[0-9]+$/)]
       ],
-      //diskon
-      diskon: [0],
       image: ['']
     });
   }
@@ -85,17 +83,6 @@ export class ProductFormPage implements OnInit {
     return !!control && control.touched && control.hasError(errorName);
   }
 
-  //diskonnya
-  get diskonRupiah(): number {
-    const diskon = Number(this.form.value.diskon) || 0;
-    const harga = Number(this.form.value.sellPrice) || 0;
-    return Math.round(harga * diskon);
-  }
-  //buat jadi ke Rupiah
-  formatRupiah(angka: number): string {
-    return 'Rp' + angka.toLocaleString('id-ID');
-  }
-
   // Validasi form, siapkan nilai produk, lalu tambahkan atau perbarui data.
   save(): void {
     // Tandai semua field sebagai disentuh agar pesan validasi dapat ditampilkan.
@@ -114,7 +101,6 @@ export class ProductFormPage implements OnInit {
       buyPrice: Number(value.buyPrice),
       sellPrice: Number(value.sellPrice),
       stock: Number(value.stock),
-      diskon: Number(value.diskon),
       image: String(value.image ?? '').trim() || undefined
     };
 
