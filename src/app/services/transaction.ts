@@ -1,69 +1,50 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Service, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { Transaction } from '../models/transaction';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class TransactionService {
-  private readonly storageKey = 'simobile-transactions';
+  private readonly http = inject(HttpClient);
 
-  private readonly transactionsSubject =
-    new BehaviorSubject<Transaction[]>([]);
+  apiUrl = 'https://ubaya.fun/hybrid/160424067/simobile';
 
-  readonly transactions$ = this.transactionsSubject.asObservable();
+  transactions: Transaction[] = [];
 
-  constructor() {
-    this.transactionsSubject.next(this.getTransactions());
+  transactionList(): Observable<any> {
+    return this.http.get(this.apiUrl + '/transactions.php');
   }
 
-  getTransactions(): Transaction[] {
-    return this.loadTransactions()
-      .map(transaction => ({
-        ...transaction,
-        items: transaction.items.map(item => ({ ...item }))
-      }))
-      .sort(
-        (first, second) =>
-          new Date(second.date).getTime() - new Date(first.date).getTime()
-      );
+  transactionDetail(id: number): Observable<any> {
+    return this.http.get(this.apiUrl + '/transaction_detail.php?id=' + id);
   }
 
-  getTransactionById(id: number): Transaction | undefined {
-    const transaction = this.loadTransactions().find(item => item.id === id);
+  addTransaction(p_customerName: string, p_customerPhone: string, p_total: number) {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('customer_name', p_customerName);
+    body.set('customer_phone', p_customerPhone);
+    body.set('total', p_total.toString());
+    const urlEncodedData = body.toString();
 
-    if (!transaction) {
-      return undefined;
-    }
-
-    return {
-      ...transaction,
-      items: transaction.items.map(item => ({ ...item }))
-    };
+    return this.http.post(this.apiUrl + '/new_transaction.php', urlEncodedData, { headers });
   }
 
-  addTransaction(
-    transaction: Omit<Transaction, 'id'>
-  ): Transaction {
-    const transactions = this.loadTransactions();
-    const nextId = transactions.length > 0
-      ? Math.max(...transactions.map(item => item.id)) + 1
-      : 1;
+  addTransactionItem(p_transactionId: number, p_productId: number, p_name: string, p_price: number, p_qty: number) {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('transaction_id', p_transactionId.toString());
+    body.set('product_id', p_productId.toString());
+    body.set('name', p_name);
+    body.set('price', p_price.toString());
+    body.set('qty', p_qty.toString());
+    const urlEncodedData = body.toString();
 
-    const newTransaction: Transaction = {
-      ...transaction,
-      id: nextId,
-      items: transaction.items.map(item => ({ ...item }))
-    };
-
-    transactions.push(newTransaction);
-    this.saveTransactions(transactions);
-
-    return newTransaction;
+    return this.http.post(this.apiUrl + '/new_transaction_item.php', urlEncodedData, { headers });
   }
 
   getTransactionsToday(): Transaction[] {
-    return this.loadTransactions().filter(transaction =>
+    return this.transactions.filter(transaction =>
       this.isToday(transaction.date)
     );
   }
@@ -109,28 +90,5 @@ export class TransactionService {
     return transactionDate.getFullYear() === today.getFullYear()
       && transactionDate.getMonth() === today.getMonth()
       && transactionDate.getDate() === today.getDate();
-  }
-
-  private loadTransactions(): Transaction[] {
-    const savedTransactions = localStorage.getItem(this.storageKey);
-
-    if (!savedTransactions) {
-      return [];
-    }
-
-    try {
-      const parsedTransactions: unknown = JSON.parse(savedTransactions);
-
-      return Array.isArray(parsedTransactions)
-        ? parsedTransactions as Transaction[]
-        : [];
-    } catch {
-      return [];
-    }
-  }
-
-  private saveTransactions(transactions: Transaction[]): void {
-    localStorage.setItem(this.storageKey, JSON.stringify(transactions));
-    this.transactionsSubject.next(this.getTransactions());
   }
 }

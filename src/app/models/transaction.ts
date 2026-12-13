@@ -1,3 +1,5 @@
+import { Customer } from './customer';
+
 export interface TransactionItem {
   productId: number;
   name: string;
@@ -8,6 +10,7 @@ export interface TransactionItem {
 export interface Transaction {
   id: number;
   date: string;
-  items: TransactionItem[];
   total: number;
+  customer: Customer;
+  items: TransactionItem[];
 }

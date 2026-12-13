@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Transaction } from '../models/transaction';
 import { TransactionService } from '../services/transaction';
@@ -10,21 +10,38 @@ import { TransactionService } from '../services/transaction';
   standalone: false
 })
 export class TransactionDetailPage implements OnInit {
-  // Menyimpan data transaksi yang akan ditampilkan jika transaksi ditemukan.
   transaction?: Transaction;
+  isLoading = false;
+  errorMessage = '';
 
-  // Menerima parameter route dan service transaksi melalui dependency injection.
   constructor(
     private route: ActivatedRoute,
-    private transactionService: TransactionService
+    private transactionService: TransactionService,
+    private changeDetector: ChangeDetectorRef
   ) {}
 
-  // Membaca ID transaksi dari URL, lalu mengambil detail transaksi berdasarkan ID tersebut.
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-      // Ubah ID dari parameter URL menjadi angka sebelum pencarian.
-      const id = Number(params.get('id'));
-      this.transaction = this.transactionService.getTransactionById(id);
+    this.route.params.subscribe(params => {
+      this.loadTransaction(params['id']);
+    });
+  }
+
+  loadTransaction(id: number): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.transactionService.transactionDetail(id).subscribe((data) => {
+      if (data.result === 'error') {
+        this.errorMessage = data.message;
+      } else {
+        this.transaction = data;
+      }
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
+    }, (error) => {
+      this.errorMessage = 'Gagal memuat detail transaksi. Periksa koneksi internet.';
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
     });
   }
 }

@@ -1,10 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit
-} from '@angular/core';
-import { Subscription } from 'rxjs';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ProductService } from '../services/product';
 import { TransactionService } from '../services/transaction';
 
@@ -14,60 +8,49 @@ import { TransactionService } from '../services/transaction';
   styleUrls: ['tab1.page.scss'],
   standalone: false
 })
-export class Tab1Page implements OnInit, OnDestroy {
-  // Ringkasan jumlah produk yang tersedia.
+export class Tab1Page {
   totalProduk = 0;
-  // Jumlah transaksi yang terjadi hari ini.
   totalTransaksiHariIni = 0;
-  // Nama produk dengan penjualan tertinggi hari ini atau pesan jika belum ada transaksi.
   produkTerlaris = 'Belum ada transaksi';
+  isLoading = false;
+  errorMessage = '';
 
-  // Subscription dipakai untuk menerima perubahan produk dan transaksi.
-  private productSubscription?: Subscription;
-  private transactionSubscription?: Subscription;
-
-  // Menerima service data dan deteksi perubahan melalui dependency injection.
   constructor(
     private productService: ProductService,
     private transactionService: TransactionService,
     private changeDetector: ChangeDetectorRef
   ) {}
 
-  // Pantau perubahan produk dan transaksi agar ringkasan dashboard tetap terbaru.
-  ngOnInit(): void {
-    this.productSubscription =
-      this.productService.products$.subscribe(products => {
-        // Perbarui jumlah produk saat daftar produk berubah.
-        this.totalProduk = products.length;
-        this.changeDetector.markForCheck();
-      });
-
-    this.transactionSubscription =
-      this.transactionService.transactions$.subscribe(() => {
-        // Hitung ulang ringkasan transaksi saat data transaksi berubah.
-        this.loadTransactionSummary();
-        this.changeDetector.markForCheck();
-      });
-  }
-
-  // Segarkan data setiap kali tab dashboard ditampilkan kembali.
   ionViewWillEnter(): void {
-    this.totalProduk = this.productService.getProducts().length;
-    this.loadTransactionSummary();
-    this.changeDetector.markForCheck();
+    this.loadProducts();
+    this.loadTransactions();
   }
 
-  // Hentikan subscription agar tidak berjalan setelah halaman dihancurkan.
-  ngOnDestroy(): void {
-    this.productSubscription?.unsubscribe();
-    this.transactionSubscription?.unsubscribe();
+  loadProducts(): void {
+    this.productService.productList().subscribe((data) => {
+      this.totalProduk = data.length;
+      this.productService.products = data;
+      this.changeDetector.markForCheck();
+    }, (error) => {
+      this.errorMessage = 'Gagal memuat data. Periksa koneksi internet.';
+      this.changeDetector.markForCheck();
+    });
   }
 
-  // Ambil jumlah transaksi hari ini dan produk terlaris dari service transaksi.
-  private loadTransactionSummary(): void {
-    this.totalTransaksiHariIni =
-      this.transactionService.getTotalTransactionsToday();
-    this.produkTerlaris =
-      this.transactionService.getBestSellingProductToday();
+  loadTransactions(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.transactionService.transactionList().subscribe((data) => {
+      this.transactionService.transactions = data;
+      this.totalTransaksiHariIni = this.transactionService.getTotalTransactionsToday();
+      this.produkTerlaris = this.transactionService.getBestSellingProductToday();
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
+    }, (error) => {
+      this.errorMessage = 'Gagal memuat data. Periksa koneksi internet.';
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
+    });
   }
 }

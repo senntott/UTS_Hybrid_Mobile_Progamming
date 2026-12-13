@@ -1,10 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit
-} from '@angular/core';
-import { Subscription } from 'rxjs';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Transaction } from '../models/transaction';
 import { TransactionService } from '../services/transaction';
 
@@ -14,35 +8,32 @@ import { TransactionService } from '../services/transaction';
   styleUrls: ['tab3.page.scss'],
   standalone: false
 })
-export class Tab3Page implements OnInit, OnDestroy {
-  // Daftar transaksi yang ditampilkan pada halaman riwayat.
+export class Tab3Page {
   transactions: Transaction[] = [];
-  // Subscription untuk menerima pembaruan daftar transaksi.
-  private transactionSubscription?: Subscription;
+  isLoading = false;
+  errorMessage = '';
 
-  // Menerima service transaksi dan deteksi perubahan melalui dependency injection.
   constructor(
     private transactionService: TransactionService,
     private changeDetector: ChangeDetectorRef
-  ) {}
+  ) { }
 
-  // Pantau perubahan transaksi agar daftar riwayat diperbarui secara langsung.
-  ngOnInit(): void {
-    this.transactionSubscription =
-      this.transactionService.transactions$.subscribe(transactions => {
-        this.transactions = transactions;
-        this.changeDetector.markForCheck();
-      });
-  }
-
-  // Muat ulang transaksi setiap kali halaman riwayat dibuka kembali.
   ionViewWillEnter(): void {
-    this.transactions = this.transactionService.getTransactions();
-    this.changeDetector.markForCheck();
+    this.loadTransactions();
   }
 
-  // Hentikan subscription saat halaman dihancurkan.
-  ngOnDestroy(): void {
-    this.transactionSubscription?.unsubscribe();
+  loadTransactions(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.transactionService.transactionList().subscribe((data) => {
+      this.transactions = data;
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
+    }, (error) => {
+      this.errorMessage = 'Gagal memuat riwayat transaksi. Periksa koneksi internet.';
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
+    });
   }
 }
