@@ -1,8 +1,5 @@
-
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Product } from '../models/product';
 import { ProductService } from '../services/product';
 
 @Component({
@@ -11,117 +8,122 @@ import { ProductService } from '../services/product';
   styleUrls: ['./product-form.page.scss'],
   standalone: false
 })
-// Halaman untuk menambah produk baru atau mengubah produk yang sudah ada.
 export class ProductFormPage implements OnInit {
-  // Form reaktif yang menampung nilai dan status validasi input produk.
-  form: FormGroup;
-  // Menandakan apakah halaman sedang mengubah produk yang sudah ada.
-  isEditMode = false;
-  // Menyimpan ID produk yang sedang diubah, jika halaman dibuka dalam mode edit.
-  private productId?: number;
+  name: string = '';
+  category: string = '';
+  buyPrice: any = 0;
+  sellPrice: any = 0;
+  stock: any = 0;
+  image: string = '';
 
-  // Menerima pembuat form, route aktif, router, dan service produk melalui dependency injection.
+  isEditMode = false;
+  productId: any = 0;
+  isLoading = false;
+
   constructor(
-    private formBuilder: FormBuilder,
     private route: ActivatedRoute,
     private router: Router,
-    private productService: ProductService
-  ) {
-    // Membuat form dan menentukan nilai awal serta aturan validasi untuk setiap field.
-    this.form = this.formBuilder.group({
-      // Nama wajib diisi dan minimal terdiri dari dua karakter.
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      // Kategori wajib diisi.
-      category: ['', Validators.required],
-      // Harga beli wajib berupa bilangan bulat positif.
-      buyPrice: [
-        null,
-        [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]+$/)]
-      ],
-      // Harga jual wajib berupa bilangan bulat positif.
-      sellPrice: [
-        null,
-        [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]+$/)]
-      ],
-      // Stok wajib berupa bilangan bulat dan tidak boleh kurang dari nol.
+    private productService: ProductService,
+    private changeDetector: ChangeDetectorRef
+  ) { }
 
-      stock: [
-        0,
-        [Validators.required, Validators.min(0), Validators.pattern(/^[0-9]+$/)]
-      ],
-      image: ['']
+  ngOnInit(): void {
+    this.route.params.subscribe(params => {
+      if (params['id']) {
+        this.isEditMode = true;
+        this.productId = params['id'];
+        this.loadProduct();
+      }
     });
   }
 
-  // Memeriksa parameter ID dan mengisi form jika produk yang akan diubah ditemukan.
-  ngOnInit(): void {
-    // Ambil ID produk dari URL dan ubah menjadi angka.
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-
-    // Jika ID tidak tersedia atau bukan nilai yang valid, halaman tetap dalam mode tambah.
-    if (!id) {
-      return;
+  ionViewWillEnter(): void {
+    if (!this.isEditMode) {
+      this.name = '';
+      this.category = '';
+      this.buyPrice = 0;
+      this.sellPrice = 0;
+      this.stock = 0;
+      this.image = '';
     }
-
-    // Cari produk berdasarkan ID dari URL.
-    const product = this.productService.getProductById(id);
-
-    // Jika produk tidak ditemukan, biarkan form dalam mode tambah.
-    if (!product) {
-      return;
-    }
-
-    // Aktifkan mode edit, simpan ID produk, dan masukkan data produk ke dalam form.
-    this.isEditMode = true;
-    this.productId = id;
-    this.form.patchValue(product);
+    this.changeDetector.markForCheck();
   }
 
-  // Memeriksa apakah field sudah disentuh dan memiliki jenis error yang diminta.
-  hasError(controlName: string, errorName: string): boolean {
-    const control = this.form.get(controlName);
-    return !!control && control.touched && control.hasError(errorName);
+  loadProduct(): void {
+    this.isLoading = true;
+
+    this.productService.productDetail(this.productId).subscribe((data) => {
+      this.name = data.name;
+      this.category = data.category;
+      this.buyPrice = data.buyPrice;
+      this.sellPrice = data.sellPrice;
+      this.stock = data.stock;
+      this.image = data.image ?? '';
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
+    }, (error) => {
+      this.isLoading = false;
+      this.changeDetector.markForCheck();
+      alert('Gagal memuat data produk. Periksa koneksi internet.');
+    });
   }
 
-  // Validasi form, siapkan nilai produk, lalu tambahkan atau perbarui data.
   save(): void {
-    // Tandai semua field sebagai disentuh agar pesan validasi dapat ditampilkan.
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+    if (this.name == '' || this.category == '') {
+      alert('Nama produk dan kategori wajib diisi.');
       return;
     }
 
-    // Ambil nilai form, termasuk nilai kontrol yang mungkin dinonaktifkan.
-    const value = this.form.getRawValue();
-
-    // Bersihkan teks, ubah nilai numerik, dan jadikan gambar kosong sebagai undefined.
-    const productData = {
-      name: String(value.name).trim(),
-      category: String(value.category).trim(),
-      buyPrice: Number(value.buyPrice),
-      sellPrice: Number(value.sellPrice),
-      stock: Number(value.stock),
-      image: String(value.image ?? '').trim() || undefined
-    };
-
-    // Pada mode edit, gabungkan perubahan dengan produk yang sudah ada agar data lain tetap terjaga.
-    if (this.isEditMode && this.productId !== undefined) {
-      const existingProduct =
-        this.productService.getProductById(this.productId);
-
-      // Perbarui produk jika data produk yang akan diubah masih tersedia.
-      if (existingProduct) {
-        this.productService.updateProduct({
-          ...existingProduct,
-          ...productData
-        });
-      }
-    } else {
-      // Jika bukan mode edit, tambahkan produk baru.
-      this.productService.addProduct(productData);
+    if (this.buyPrice == null || this.sellPrice == null || this.buyPrice <= 0 || this.sellPrice <= 0) {
+      alert('Harga beli dan harga jual harus lebih dari 0.');
+      return;
     }
 
-    // Kembali ke tab daftar produk setelah penyimpanan selesai.
-    void this.router.navigateByUrl('/tabs/tab2');
+    if (this.stock == null || this.stock < 0) {
+      alert('Stok wajib diisi dan tidak boleh negatif.');
+      return;
+    }
+
+    this.saveProduct(this.image);
+  }
+
+  saveProduct(imageUrl: string): void {
+    this.isLoading = true;
+
+    if (this.isEditMode) {
+      this.productService.updateProduct(
+        this.productId, this.name, this.category, this.buyPrice, this.sellPrice, this.stock, imageUrl
+      ).subscribe((response: any) => {
+        this.afterSave(response);
+      }, (error) => {
+        this.saveFailed();
+      });
+    } else {
+      this.productService.addProduct(
+        this.name, this.category, this.buyPrice, this.sellPrice, this.stock, imageUrl
+      ).subscribe((response: any) => {
+        this.afterSave(response);
+      }, (error) => {
+        this.saveFailed();
+      });
+    }
+  }
+
+  afterSave(response: any): void {
+    this.isLoading = false;
+    this.changeDetector.markForCheck();
+
+    if (response.result === 'success') {
+      alert('Produk berhasil disimpan.');
+      this.router.navigate(['/tabs/tab2']);
+    } else {
+      alert(response.message);
+    }
+  }
+
+  saveFailed(): void {
+    this.isLoading = false;
+    this.changeDetector.markForCheck();
+    alert('Gagal menyimpan produk. Periksa koneksi internet.');
   }
 }
