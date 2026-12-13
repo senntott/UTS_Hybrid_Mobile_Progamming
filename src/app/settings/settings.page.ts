@@ -10,11 +10,12 @@ export class SettingsPage implements OnInit {
   darkMode = false;
 
   ngOnInit(): void {
-    this.darkMode = document.body.classList.contains('dark');
+    this.darkMode = localStorage.getItem('simobile-dark-mode') === 'true';
   }
 
   changeTheme(event: any): void {
     this.darkMode = event.detail.checked;
     document.body.classList.toggle('dark', this.darkMode);
+    localStorage.setItem('simobile-dark-mode', String(this.darkMode));
   }
 }

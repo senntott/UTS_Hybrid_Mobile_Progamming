@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   constructor() {
-    localStorage.setItem('simobile-dark-mode', 'false');
-    document.body.classList.remove('dark');
+    const darkMode = localStorage.getItem('simobile-dark-mode') === 'true';
+    document.body.classList.toggle('dark', darkMode);
   }
 }

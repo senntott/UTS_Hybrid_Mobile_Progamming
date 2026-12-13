@@ -1,58 +1,43 @@
-<!-- Bagian header halaman keranjang dengan tombol kembali dan judul halaman. -->
 <ion-header>
    <ion-toolbar color="success">
     <ion-buttons slot="start">
-      <!-- Mengarahkan pengguna kembali ke tab produk saat tombol ditekan. -->
       <ion-back-button defaultHref="/tabs/tab2"></ion-back-button>
     </ion-buttons>
     <ion-title>Keranjang</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<!-- Konten utama halaman, diberi padding agar memiliki jarak dari tepi layar. -->
 <ion-content class="ion-padding">
-  <!-- Pesan kesalahan atau informasi hanya ditampilkan jika variabel message berisi nilai. -->
   <ion-note color="danger" *ngIf="message">
     {{ message }}
   </ion-note>
 
-  <!-- Informasi keranjang kosong ditampilkan ketika belum ada produk di dalam keranjang. -->
-  <ion-card *ngIf="items.length == 0">
+  <ion-card *ngIf="items.length === 0">
     <ion-card-content>
       Keranjang masih kosong. Tambahkan produk terlebih dahulu.
     </ion-card-content>
   </ion-card>
 
-  <!-- Daftar produk hanya ditampilkan jika keranjang berisi satu atau lebih produk. -->
   <ion-list *ngIf="items.length > 0">
-    <!-- Membuat satu baris untuk setiap produk di dalam array items. -->
     <ion-item class="cart-item" *ngFor="let item of items">
-      <!-- Menampilkan gambar produk; gunakan gambar pengganti jika gambar tidak tersedia. -->
       <ion-thumbnail slot="start">
-        <img [src]="item.image || 'assets/empty-product.svg'" [alt]="item.name">
+        <img [src]="item.image || 'https://placehold.co/120x120?text=Gambar+Tidak+Tersedia'" [alt]="item.name">
       </ion-thumbnail>
 
-      <!-- Menampilkan nama, harga per barang, dan subtotal produk. -->
       <ion-label>
         <h2>{{ item.name }}</h2>
         <p>Rp{{ item.price }} per barang</p>
-        <!-- Subtotal dihitung dari harga produk dikalikan jumlah barang. -->
         <p>Subtotal: Rp{{ item.price * item.qty }}</p>
       </ion-label>
 
-      <!-- Kontrol jumlah barang dan tombol untuk menghapus produk dari keranjang. -->
       <div slot="end" class="qty-control">
-        <!-- Mengurangi jumlah barang sebanyak satu. -->
         <ion-button fill="clear" (click)="changeQuantity(item, item.qty - 1)">
           <ion-icon name="remove-circle-outline"></ion-icon>
         </ion-button>
-        <!-- Menampilkan jumlah barang saat ini. -->
         <ion-text>{{ item.qty }}</ion-text>
-        <!-- Menambah jumlah barang sebanyak satu. -->
         <ion-button fill="clear" (click)="changeQuantity(item, item.qty + 1)">
           <ion-icon name="add-circle-outline"></ion-icon>
         </ion-button>
-        <!-- Menghapus produk yang sedang ditampilkan dari keranjang. -->
         <ion-button fill="clear" color="danger" (click)="removeItem(item)">
           <ion-icon name="trash-outline"></ion-icon>
         </ion-button>
@@ -60,22 +45,33 @@
     </ion-item>
   </ion-list>
 
-  <!-- Ringkasan belanja dan tombol konfirmasi hanya tampil jika keranjang tidak kosong. -->
+  <ion-card *ngIf="items.length > 0">
+    <ion-card-header>
+      <ion-card-subtitle>Data Pelanggan (opsional)</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-input label="Nama Pelanggan" labelPlacement="floating" [(ngModel)]="customerName"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-input type="tel" label="No. HP" labelPlacement="floating" [(ngModel)]="customerPhone"></ion-input>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
   <ion-card *ngIf="items.length > 0">
     <ion-card-content>
       <h2>Total belanja</h2>
-      <!-- Menampilkan total harga seluruh produk di keranjang. -->
       <h1>Rp{{ total }}</h1>
-      <!-- Menjalankan proses checkout saat pengguna mengonfirmasi transaksi. -->
-      <ion-button expand="block" color="success" (click)="checkout()">
+      <div class="ion-text-center" *ngIf="isLoading">
+        <p>Memuat data...</p>
+      </div>
+      <ion-button expand="block" color="success" [disabled]="isLoading" (click)="checkout()">
         Konfirmasi Transaksi
       </ion-button>
     </ion-card-content>
   </ion-card>
 
-  <!-- Dialog hasil pembayaran. showSuccess mengatur visibilitas; lastId dan lastTotal
-       menampilkan detail transaksi; alertButtons menyediakan tombol dialog.
-       Setelah dialog ditutup, showSuccess diatur kembali menjadi false. -->
   <ion-alert
     [isOpen]="showSuccess"
     header="Pembayaran Berhasil"
