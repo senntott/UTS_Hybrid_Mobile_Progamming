@@ -67,6 +67,11 @@ const routes: Routes = [
           import('../about/about.module').then(m => m.AboutPageModule)
       },
       {
+        path: 'branches',
+        loadChildren: () =>
+          import('../branches/branches.module').then(m => m.BranchesPageModule)
+      },
+      {
         path: '',
         redirectTo: '/tabs/tab1',
         pathMatch: 'full'
