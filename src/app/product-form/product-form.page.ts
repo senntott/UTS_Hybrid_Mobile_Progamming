@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { ProductService } from '../services/product';
 
 @Component({
@@ -16,6 +17,9 @@ export class ProductFormPage implements OnInit {
   stock: any = 0;
   image: string = '';
 
+  imageType: string = 'URL';
+  base64: any = '';
+
   isEditMode = false;
   productId: any = 0;
   isLoading = false;
@@ -25,7 +29,7 @@ export class ProductFormPage implements OnInit {
     private router: Router,
     private productService: ProductService,
     private changeDetector: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.route.params.subscribe(params => {
@@ -38,6 +42,9 @@ export class ProductFormPage implements OnInit {
   }
 
   ionViewWillEnter(): void {
+    this.imageType = 'URL';
+    this.base64 = '';
+
     if (!this.isEditMode) {
       this.name = '';
       this.category = '';
@@ -84,7 +91,45 @@ export class ProductFormPage implements OnInit {
       return;
     }
 
-    this.saveProduct(this.image);
+    if (this.imageType == 'Camera') {
+      if (this.base64 == '') {
+        alert('Ambil foto produk terlebih dahulu.');
+        return;
+      }
+      this.uploadPhoto();
+    } else {
+      this.saveProduct(this.image);
+    }
+  }
+
+  captureImage() {
+    Camera.getPhoto({
+      quality: 50,
+      resultType: CameraResultType.Base64,
+      source: CameraSource.Camera,
+    }).then((image) => {
+      this.base64 = 'data:image/png;base64,' + image.base64String;
+      this.changeDetector.markForCheck();
+    }).catch((error) => {
+      alert('Kamera tidak dapat digunakan. Pastikan izin kamera sudah diberikan, atau gunakan pilihan URL.');
+    });
+  }
+
+  uploadPhoto(): void {
+    const imageUrl = this.productService.apiUrl + '/images/' + this.name + '.png';
+    this.isLoading = true;
+
+    this.productService.uploadImage(this.name, this.base64).subscribe((response: any) => {
+      if (response.result === 'success') {
+        this.saveProduct(imageUrl);
+      } else {
+        this.isLoading = false;
+        this.changeDetector.markForCheck();
+        alert(response.error);
+      }
+    }, (error) => {
+      this.saveFailed();
+    });
   }
 
   saveProduct(imageUrl: string): void {
