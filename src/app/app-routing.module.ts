@@ -30,7 +30,11 @@ const routes: Routes = [
   {
     path: 'offline',
     loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
+  },  {
+    path: 'branches',
+    loadChildren: () => import('./branches/branches.module').then( m => m.BranchesPageModule)
   }
+
 
 ];
 
