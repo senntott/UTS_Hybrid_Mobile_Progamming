@@ -5,15 +5,13 @@ import { ProductDetailPage } from './product-detail.page';
 
 const routes: Routes = [
   {
-    path: 'product-detail/:id',
-    loadChildren: () =>
-      import('../product-detail/product-detail.module')
-        .then(m => m.ProductDetailPageModule)
-  },
+    path: '',
+    component: ProductDetailPage
+  }
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class ProductDetailPageRoutingModule { }
+export class ProductDetailPageRoutingModule {}
