@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 
 @Component({
   selector: 'app-root',
@@ -10,5 +11,7 @@ export class AppComponent {
   constructor() {
     const darkMode = localStorage.getItem('simobile-dark-mode') === 'true';
     document.body.classList.toggle('dark', darkMode);
+
+    defineCustomElements(window);
   }
 }
