@@ -4,10 +4,12 @@ import {
   OnDestroy,
   OnInit
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular/lazy';
-import { Subscription } from 'rxjs';
+import { Subscription, interval } from 'rxjs';
 import { Product } from '../models/product';
 import { CartService } from '../services/cart';
+import { Dexieservice } from '../services/dexieservice';
 import { ProductService } from '../services/product';
 
 @Component({
@@ -22,13 +24,16 @@ export class Tab2Page implements OnInit, OnDestroy {
   cartCount = 0;
   message = '';
   isLoading = false;
-  errorMessage = '';
+  isOffline = false;
 
   private cartSubscription?: Subscription;
+  private timerSubscription?: Subscription;
 
   constructor(
     private productService: ProductService,
     private cartService: CartService,
+    private dex: Dexieservice,
+    private router: Router,
     private alertController: AlertController,
     private changeDetector: ChangeDetectorRef
   ) {}
@@ -49,22 +54,51 @@ export class Tab2Page implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.cartSubscription?.unsubscribe();
+    this.timerSubscription?.unsubscribe();
   }
 
   loadProducts(): void {
     this.isLoading = true;
-    this.errorMessage = '';
 
     this.productService.productList().subscribe((data) => {
       this.products = data;
       this.productService.products = data;
+      this.isOffline = false;
       this.isLoading = false;
+      this.stopTimer();
       this.changeDetector.markForCheck();
+
+      this.dex.saveProducts(data).catch(error => console.log(error));
     }, (error) => {
-      this.errorMessage = 'Gagal memuat produk. Periksa koneksi internet.';
-      this.isLoading = false;
-      this.changeDetector.markForCheck();
+      this.dex.getProducts().then((cachedProducts) => {
+        this.isLoading = false;
+
+        if (cachedProducts.length === 0) {
+          this.router.navigate(['/offline']);
+          return;
+        }
+
+        this.products = cachedProducts;
+        this.productService.products = cachedProducts;
+        this.isOffline = true;
+        this.startTimer();
+        this.changeDetector.markForCheck();
+      });
     });
+  }
+
+  startTimer(): void {
+    if (this.timerSubscription) {
+      return;
+    }
+    this.timerSubscription = interval(10000).subscribe(() => {
+      this.loadProducts();
+    });
+  }
+
+  stopTimer(): void {
+    this.timerSubscription?.unsubscribe();
+    this.timerSubscription = undefined;
   }
 
   get filteredProducts(): Product[] {

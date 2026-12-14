@@ -26,7 +26,11 @@ const routes: Routes = [
   {
     path: 'product-form',
     loadChildren: () => import('./product-form/product-form.module').then( m => m.ProductFormPageModule)
+  },  {
+    path: 'offline',
+    loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
   }
+
 
 ];
 
