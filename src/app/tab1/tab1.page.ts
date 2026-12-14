@@ -1,4 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { Dexieservice } from '../services/dexieservice';
 import { ProductService } from '../services/product';
 import { TransactionService } from '../services/transaction';
 
@@ -18,6 +20,8 @@ export class Tab1Page {
   constructor(
     private productService: ProductService,
     private transactionService: TransactionService,
+    private dex: Dexieservice,
+    private router: Router,
     private changeDetector: ChangeDetectorRef
   ) {}
 
@@ -31,9 +35,17 @@ export class Tab1Page {
       this.totalProduk = data.length;
       this.productService.products = data;
       this.changeDetector.markForCheck();
+      this.dex.saveProducts(data).catch(error => console.log(error));
     }, (error) => {
-      this.errorMessage = 'Gagal memuat data. Periksa koneksi internet.';
-      this.changeDetector.markForCheck();
+      this.dex.getProducts().then((cachedProducts) => {
+        if (cachedProducts.length === 0) {
+          this.router.navigate(['/offline']);
+          return;
+        }
+        this.totalProduk = cachedProducts.length;
+        this.productService.products = cachedProducts;
+        this.changeDetector.markForCheck();
+      });
     });
   }
 
