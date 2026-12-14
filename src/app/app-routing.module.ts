@@ -26,11 +26,11 @@ const routes: Routes = [
   {
     path: 'product-form',
     loadChildren: () => import('./product-form/product-form.module').then( m => m.ProductFormPageModule)
-  },  {
+  },
+  {
     path: 'offline',
     loadChildren: () => import('./offline/offline.module').then( m => m.OfflinePageModule)
   }
-
 
 ];
 
@@ -42,4 +42,4 @@ const routes: Routes = [
   ],
   exports: [RouterModule]
 })
-export class AppRoutingModule {}
+export class AppRoutingModule {}git
