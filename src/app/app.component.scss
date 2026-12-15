@@ -1,0 +1,16 @@
+#splash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  background: #2f7d32;
+  color: white;
+  text-align: center;
+  padding-top: 40vh;
+}
+
+#splash img {
+  width: 100px;
+}
