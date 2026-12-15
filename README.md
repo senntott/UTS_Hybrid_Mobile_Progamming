@@ -1,358 +1,144 @@
-# SIMOBILE — Aplikasi Kasir Toko
+# SIMOBILE - Aplikasi Kasir Toko Makmur Jaya
 
-SIMOBILE adalah aplikasi kasir sederhana untuk **Toko Makmur Jaya** yang dibuat menggunakan **Ionic dan Angular**. Aplikasi ini digunakan untuk mengelola data produk, keranjang belanja, serta mencatat dan melihat riwayat transaksi.
+SIMOBILE adalah aplikasi kasir untuk **Toko Makmur Jaya** yang dibuat dengan **Ionic dan Angular**.
+Pada UAS, aplikasi UTS dikembangkan supaya datanya tersimpan di server (REST API PHP + MySQL),
+tetap bisa menampilkan produk saat offline, bisa memotret produk dari kamera, menampilkan peta
+cabang, dan bisa di-install di HP sebagai PWA.
 
-Project ini menggunakan **LocalStorage** sebagai penyimpanan data sehingga belum membutuhkan database atau server/API.
+## Fitur UAS
 
-## Fitur
+| No | Fitur | Keterangan |
+|----|-------|------------|
+| 1 | Integrasi Web Service | Data produk dan transaksi diambil dari REST API PHP (folder `server/`) memakai `HttpClient`. |
+| 2 | Nested JSON | `transactions.php` dan `transaction_detail.php` mengembalikan transaksi yang berisi object `customer` dan array `items`. Ditampilkan dengan interface `Transaction`, `TransactionItem`, dan `Customer`. |
+| 3 | CRUD Produk via API | Tambah, ubah, dan hapus produk langsung tersimpan ke database MySQL. |
+| 4 | Local Storage | Pilihan tema gelap/terang dan isi keranjang yang belum checkout tetap tersimpan walaupun aplikasi ditutup. |
+| 5 | Camera | Foto produk bisa diambil dari kamera (Capacitor Camera) lalu di-upload ke server. Jika izin kamera ditolak, muncul pesan dan pengguna bisa memakai URL gambar. |
+| 6 | IndexedDB (Offline) | Daftar produk disimpan di IndexedDB (Dexie). Saat offline, halaman Produk menampilkan data terakhir dan mencoba memuat ulang setiap 10 detik, sehingga data otomatis tersinkron saat internet kembali. |
+| 7 | PWA | Service worker, manifest, ikon aplikasi, splash screen, dan halaman offline jika aplikasi dibuka tanpa internet dan belum ada data tersimpan. |
+| 8 | Peta Cabang | Halaman Lokasi Cabang menampilkan 3 cabang dengan Leaflet. Marker bisa diklik untuk melihat nama, alamat, dan jam operasional. |
 
-### Dashboard
+Setiap pemanggilan API menampilkan tulisan loading dan pesan error jika gagal.
 
-- Menampilkan jumlah produk.
-- Menampilkan jumlah transaksi hari ini.
-- Menampilkan produk terlaris hari ini.
+Fitur dari UTS tetap ada: dashboard, pencarian produk, detail produk, keranjang, riwayat transaksi,
+mode gelap, profil, dan tentang aplikasi.
 
-### Manajemen Produk
+## Menjalankan Backend
 
-- Melihat daftar produk.
-- Mencari produk berdasarkan nama atau kategori.
-- Melihat detail produk.
-- Menambahkan produk baru.
-- Mengedit produk.
-- Menghapus produk.
-- Menampilkan stok produk.
-- Menampilkan harga beli dan harga jual.
-- Menghitung perkiraan keuntungan per produk.
-- Menampilkan gambar produk.
+### 1. Database
 
-### Keranjang
+1. Buka phpMyAdmin hosting kampus dan login dengan `hybrid_160424067` / `ubaya`.
+2. Pilih database `hybrid_160424067`, buka tab **SQL**.
+3. Jalankan isi file `server/database.sql`.
 
-- Menambahkan produk ke keranjang.
-- Menampilkan jumlah barang dalam keranjang.
-- Mengubah jumlah produk.
-- Menghapus produk dari keranjang.
-- Menghitung total harga.
-- Melakukan checkout.
-- Mengecek ketersediaan stok sebelum checkout.
+### 2. Koneksi
 
-### Transaksi
+Ubah NRP di `server/koneksi.php` sesuai pemilik hosting:
 
-- Menyimpan transaksi setelah checkout.
-- Menampilkan riwayat transaksi.
-- Menampilkan tanggal dan waktu transaksi.
-- Menampilkan total transaksi.
-- Melihat detail setiap transaksi.
-- Stok produk otomatis berkurang setelah transaksi berhasil.
-
-### Pengaturan dan Informasi
-
-- Mengubah tampilan antara mode terang dan mode gelap.
-- Halaman profil.
-- Halaman tentang aplikasi.
-- Menu navigasi tambahan.
-- Fitur logout tersedia sebagai tampilan, tetapi belum terhubung dengan sistem login.
-
-## Teknologi
-
-Project ini dibuat menggunakan:
-
-- **Ionic Framework**
-- **Angular**
-- **TypeScript**
-- **HTML**
-- **SCSS**
-- **RxJS**
-- **Capacitor**
-- **LocalStorage**
-
-## Struktur Project
-
-Struktur utama aplikasi:
-
-```text
-simobile/
-├── src/
-│   ├── app/
-│   │   ├── about/
-│   │   ├── cart/
-│   │   ├── models/
-│   │   ├── product-detail/
-│   │   ├── product-form/
-│   │   ├── profile/
-│   │   ├── services/
-│   │   ├── settings/
-│   │   ├── tab1/
-│   │   ├── tab2/
-│   │   ├── tab3/
-│   │   ├── tabs/
-│   │   └── transaction-detail/
-│   │
-│   ├── environments/
-│   ├── global.scss
-│   ├── index.html
-│   └── main.ts
-│
-├── angular.json
-├── capacitor.config.ts
-├── ionic.config.json
-├── package.json
-├── package-lock.json
-└── tsconfig.json
+```php
+$username = "hybrid_160424067";
+$password = "ubaya";
+$dbname = "hybrid_160424067";
 ```
 
-## Penjelasan Folder
+### 3. Upload API
 
-### `models/`
+1. Login SFTP (FileZilla/WinSCP): host `103.16.116.155`, port `22`, user `hybrid_160424067`, password `ubaya`.
+2. Buat folder `/var/www/html/hybrid/160424067/simobile/`.
+3. Upload semua file `.php` dari folder `server/` ke folder tersebut.
+4. Di dalam folder `simobile/` buat folder `images` dengan permission `777` (untuk foto dari kamera).
+5. Cek `https://ubaya.fun/hybrid/160424067/simobile/products.php` di browser, harus muncul data JSON.
 
-Berisi interface yang digunakan untuk menentukan struktur data aplikasi.
+### Daftar Endpoint
 
-Contohnya:
+Base URL: `https://ubaya.fun/hybrid/160424067/simobile`
 
-- `product.ts` — struktur data produk.
-- `cart-item.ts` — struktur data item dalam keranjang.
-- `transaction.ts` — struktur data transaksi.
+| Method | Endpoint | Parameter |
+|--------|----------|-----------|
+| GET | `/products.php` | - |
+| GET | `/product_detail.php` | `id` |
+| POST | `/new_product.php` | `name`, `category`, `buyPrice`, `sellPrice`, `stock`, `image` |
+| POST | `/update_product.php` | `id`, `name`, `category`, `buyPrice`, `sellPrice`, `stock`, `image` |
+| POST | `/delete_product.php` | `id` |
+| GET | `/transactions.php` | - |
+| GET | `/transaction_detail.php` | `id` |
+| POST | `/new_transaction.php` | `customer_name`, `customer_phone`, `total` |
+| POST | `/new_transaction_item.php` | `transaction_id`, `product_id`, `name`, `price`, `qty` |
+| POST | `/upload_image.php` | `name`, `base64` |
+| GET | `/branches.php` | - |
 
-### `services/`
+Contoh hasil `transaction_detail.php?id=1`:
 
-Berisi service yang menangani pengelolaan data aplikasi.
-
-- `product.ts` — mengelola data produk.
-- `cart.ts` — mengelola keranjang.
-- `transaction.ts` — mengelola transaksi.
-
-### `tab1/`
-
-Berisi halaman **Dashboard**.
-
-Dashboard menampilkan ringkasan seperti jumlah produk, transaksi hari ini, dan produk terlaris.
-
-### `tab2/`
-
-Berisi halaman **Produk**.
-
-Halaman ini digunakan untuk melihat, mencari, menambahkan, mengedit, menghapus, dan memasukkan produk ke keranjang.
-
-### `tab3/`
-
-Berisi halaman **Riwayat Transaksi**.
-
-Halaman ini menampilkan seluruh transaksi yang telah dilakukan.
-
-### `cart/`
-
-Berisi halaman **Keranjang** untuk mengatur produk sebelum melakukan checkout.
-
-### `product-detail/`
-
-Digunakan untuk menampilkan informasi detail suatu produk.
-
-### `product-form/`
-
-Digunakan untuk menambahkan produk baru maupun mengedit produk yang sudah ada.
-
-Form juga memiliki validasi untuk beberapa input seperti nama produk, kategori, harga, dan stok.
-
-### `transaction-detail/`
-
-Digunakan untuk melihat detail dari transaksi tertentu.
-
-### `settings/`
-
-Berisi pengaturan tampilan aplikasi, termasuk **Dark Mode**.
-
-### `about/`
-
-Berisi informasi mengenai aplikasi SIMOBILE.
-
-## Penyimpanan Data
-
-SIMOBILE tidak menggunakan database atau API eksternal.
-
-Data disimpan menggunakan **LocalStorage** pada browser.
-
-Key yang digunakan:
-
-```text
-simobile-products
-simobile-cart
-simobile-transactions
+```json
+{
+  "id": 1,
+  "date": "2026-12-03 14:20:11",
+  "total": 79000,
+  "customer": { "id": 1, "name": "Budi Santoso", "phone": "081234567890" },
+  "items": [
+    { "productId": 1, "name": "Beras Ramos 5 kg", "price": 72000, "qty": 1 },
+    { "productId": 4, "name": "Mi Instan", "price": 3500, "qty": 2 }
+  ]
+}
 ```
 
-### Produk
+## Konfigurasi Aplikasi
 
-Data produk disimpan pada:
+Alamat API ada di variabel `apiUrl` pada file:
 
-```text
-simobile-products
+- `src/app/services/product.ts`
+- `src/app/services/transaction.ts`
+- `src/app/services/branch.ts`
+
+```ts
+apiUrl = 'https://ubaya.fun/hybrid/160424067/simobile';
 ```
 
-Data yang disimpan meliputi:
+API memakai hosting kelompok dengan NRP `160424067`.
 
-```text
-id
-name
-category
-buyPrice
-sellPrice
-stock
-image
-```
-
-### Keranjang
-
-Data keranjang disimpan pada:
-
-```text
-simobile-cart
-```
-
-Data meliputi:
-
-```text
-productId
-name
-price
-qty
-image
-```
-
-### Transaksi
-
-Data transaksi disimpan pada:
-
-```text
-simobile-transactions
-```
-
-Data transaksi meliputi:
-
-```text
-id
-date
-items
-total
-```
-
-## Alur Checkout
-
-Alur transaksi pada aplikasi:
-
-```text
-Pilih Produk
-     ↓
-Tambah ke Keranjang
-     ↓
-Atur Jumlah Produk
-     ↓
-Checkout
-     ↓
-Cek Stok
-     ↓
-Buat Transaksi
-     ↓
-Kurangi Stok Produk
-     ↓
-Kosongkan Keranjang
-     ↓
-Transaksi Berhasil
-```
-
-Setelah checkout berhasil, stok setiap produk akan otomatis dikurangi sesuai jumlah barang yang dibeli.
-
-## Persyaratan
-
-Sebelum menjalankan project, pastikan sudah terinstall:
-
-* Node.js
-* npm
-* Ionic CLI (opsional jika menggunakan perintah `ionic serve`)
-
-Untuk memastikan Node.js dan npm sudah tersedia:
+## Instalasi dan Menjalankan Aplikasi
 
 ```bash
-node --version
-npm --version
-```
-
-Jika ingin menggunakan Ionic CLI:
-
-```bash
-ionic --version
-```
-
-## Instalasi
-
-Clone atau download project terlebih dahulu.
-
-Masuk ke folder project:
-
-```bash
-cd simobile
-```
-
-Kemudian install seluruh dependency:
-
-```bash
+git clone https://github.com/senntott/UTS_Hybrid_Mobile_Progamming.git
+cd UTS_Hybrid_Mobile_Progamming
 npm install
-```
-
-## Menjalankan Project
-
-### Menggunakan Ionic
-
-```bash
 ionic serve
 ```
 
-### Atau menggunakan npm
+Aplikasi berjalan di `http://localhost:8100`.
 
-```bash
-npm start
-```
+## Build dan Deploy PWA
 
-Setelah berhasil dijalankan, aplikasi dapat diakses melalui alamat yang ditampilkan oleh Ionic/Angular pada terminal, biasanya:
+1. Jalankan `ionic build --prod`. Hasilnya ada di folder `www`.
+2. Login SFTP: host `103.16.116.155`, port `22`, user `pwa[NRP]`, password `ubaya`.
+3. Upload semua isi folder `www` ke `/var/www/html/pwa/pwa[NRP]` (hapus `index.php` jika ada).
+4. Buka `pwa[NRP].ubaya.fun` di HP, lalu pilih **Tambahkan ke layar utama / Install**.
 
-```text
-http://localhost:8100
-```
+Service worker hanya aktif pada hasil `ionic build --prod`, tidak aktif saat `ionic serve`.
+Setelah aplikasi pertama kali dibuka online, tunggu sekitar 30 detik agar service worker selesai terpasang sebelum mencoba offline.
 
-## Build Project
+Kamera di browser hanya bisa dipakai lewat alamat `https://` atau `localhost`.
 
-Untuk melakukan build aplikasi:
+## Cara Mencoba Mode Offline
 
-```bash
-npm run build
-```
+1. Buka aplikasi saat online minimal sekali.
+2. Matikan internet, lalu buka halaman Produk: daftar produk terakhir tetap tampil dengan keterangan mode offline.
+3. Nyalakan internet: dalam 10 detik data diperbarui otomatis.
+4. Jika aplikasi dibuka offline dan belum pernah ada data tersimpan, muncul halaman "Anda Sedang Offline".
 
-## Testing
+## Penyimpanan Lokal
 
-Project juga menyediakan konfigurasi untuk menjalankan unit test.
+| Penyimpanan | Nama | Isi |
+|-------------|------|-----|
+| localStorage | `simobile-dark-mode` | Pilihan tema |
+| localStorage | `simobile-cart` | Isi keranjang |
+| IndexedDB | `SimobileDB` tabel `products` | Daftar produk terakhir |
 
-Gunakan:
+## Anggota Kelompok
 
-```bash
-npm test
-```
-
-## Catatan
-
-- Data aplikasi disimpan di LocalStorage browser.
-- Data dapat hilang jika LocalStorage browser dihapus.
-- Project belum menggunakan database.
-- Project belum menggunakan backend atau API.
-- Gambar produk dapat menggunakan URL gambar eksternal.
-- Fitur logout belum terhubung dengan sistem autentikasi.
-- Project ini dibuat sebagai aplikasi kasir/prototype untuk kebutuhan pembelajaran.
-
-## Identitas Project
-
-**Nama Aplikasi:** SIMOBILE
-**Jenis:** Aplikasi Kasir Toko
-**Toko:** Toko Makmur Jaya
-**Framework:** Ionic + Angular
-**Bahasa Pemrograman:** TypeScript
-**Penyimpanan:** LocalStorage
-**Nama:** Jeffersen Harjo Prawiro / 160424069
-**Nama:** Kenny Andrew Limandjaja / 160424068
-**Nama:** Louis Michael Tjoeng / 160424067
-**Nama:** Patrick Axellino Ang / 160424026
+| Nama | NRP |
+|------|-----|
+| Patrick Axellino Ang | 160424026 |
+| Jeffersen Harjo Prawiro | 160424069 |
+| Louis Michael Tjoeng | 160424067 |
+| Kenny Andrew Limandjaja | 160424068 |
