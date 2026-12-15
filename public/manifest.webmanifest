@@ -1,9 +1,11 @@
 {
-  "name": "app",
-  "short_name": "app",
+  "name": "SIMOBILE - Toko Makmur Jaya",
+  "short_name": "SIMOBILE",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",
+  "theme_color": "#2f7d32",
+  "background_color": "#2f7d32",
   "icons": [
     {
       "src": "icons/icon-72x72.png",
