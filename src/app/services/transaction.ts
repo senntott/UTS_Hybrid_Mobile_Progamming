@@ -19,11 +19,12 @@ export class TransactionService {
     return this.http.get(this.apiUrl + '/transaction_detail.php?id=' + id);
   }
 
-  addTransaction(p_customerName: string, p_customerPhone: string, p_total: number) {
+  addTransaction(p_customerName: string, p_customerPhone: string, p_date: string, p_total: number) {
     const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     const body = new URLSearchParams();
     body.set('customer_name', p_customerName);
     body.set('customer_phone', p_customerPhone);
+    body.set('date', p_date);
     body.set('total', p_total.toString());
     const urlEncodedData = body.toString();
 

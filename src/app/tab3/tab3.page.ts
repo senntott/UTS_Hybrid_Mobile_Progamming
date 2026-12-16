@@ -27,7 +27,10 @@ export class Tab3Page {
     this.errorMessage = '';
 
     this.transactionService.transactionList().subscribe((data) => {
-      this.transactions = data;
+      this.transactions = [];
+      for (let i = data.length - 1; i >= 0; i--) {
+        this.transactions.push(data[i]);
+      }
       this.isLoading = false;
       this.changeDetector.markForCheck();
     }, (error) => {
