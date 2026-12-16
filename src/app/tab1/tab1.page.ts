@@ -39,7 +39,7 @@ export class Tab1Page {
     }, (error) => {
       this.dex.getProducts().then((cachedProducts) => {
         if (cachedProducts.length === 0) {
-          this.router.navigate(['/offline']);
+          this.router.navigate(['/tabs/offline']);
           return;
         }
         this.totalProduk = cachedProducts.length;
