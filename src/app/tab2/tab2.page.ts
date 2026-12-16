@@ -74,7 +74,7 @@ export class Tab2Page implements OnInit, OnDestroy {
         this.isLoading = false;
 
         if (cachedProducts.length === 0) {
-          this.router.navigate(['/offline']);
+          this.router.navigate(['/tabs/offline']);
           return;
         }
 
