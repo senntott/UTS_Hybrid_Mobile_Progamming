@@ -16,13 +16,13 @@ $result = $conn->query("SELECT MAX(id) AS id FROM customers");
 $row = $result->fetch_assoc();
 $customer_id = $row['id'];
 
-$stmt = $conn->prepare("INSERT INTO transactions (customer_id, date, total) VALUES (?, NOW(), ?)");
-$stmt->bind_param("ii", $customer_id, $total);
+$stmt = $conn->prepare("INSERT INTO transactions (customer_id, date, total) VALUES (?, ?, ?)");
+$stmt->bind_param("isi", $customer_id, $date, $total);
 
 if ($stmt->execute()) {
     $result = $conn->query("SELECT MAX(id) AS id FROM transactions");
     $row = $result->fetch_assoc();
-    $arr = ["result" => "success", "id" => (int)$row['id']];
+    $arr = ["result" => "success", "id" => (int) $row['id']];
 } else {
     $arr = ["result" => "error", "message" => "Gagal simpan transaksi"];
 }
@@ -30,4 +30,4 @@ if ($stmt->execute()) {
 echo json_encode($arr);
 $stmt->close();
 $conn->close();
-?>
+?> 

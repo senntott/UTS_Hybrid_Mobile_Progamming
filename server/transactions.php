@@ -1,23 +1,23 @@
 <?php
 include 'koneksi.php';
 
-$sql = "SELECT * FROM transactions ORDER BY date DESC";
+$sql = "SELECT * FROM transactions";
 $result = $conn->query($sql);
 
 $data = array();
 if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         $transaction = [
-            "id" => (int)$row['id'],
+            "id" => (int) $row['id'],
             "date" => $row['date'],
-            "total" => (int)$row['total']
+            "total" => (int) $row['total']
         ];
 
         $customer_id = $row['customer_id'];
         $result2 = $conn->query("SELECT * FROM customers WHERE id = $customer_id");
         $customer = $result2->fetch_assoc();
         $transaction['customer'] = [
-            "id" => (int)$customer['id'],
+            "id" => (int) $customer['id'],
             "name" => $customer['name'],
             "phone" => $customer['phone']
         ];
@@ -28,10 +28,10 @@ if ($result->num_rows > 0) {
         if ($result3->num_rows > 0) {
             while ($item = $result3->fetch_assoc()) {
                 $items[] = [
-                    "productId" => (int)$item['product_id'],
+                    "productId" => (int) $item['product_id'],
                     "name" => $item['name'],
-                    "price" => (int)$item['price'],
-                    "qty" => (int)$item['qty']
+                    "price" => (int) $item['price'],
+                    "qty" => (int) $item['qty']
                 ];
             }
         }
